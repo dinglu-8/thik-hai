@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sorry… from my heart</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        height: 100vh;
+        background: linear-gradient(135deg, #ff9ff3 0%, #667eea 50%, #764ba2 100%);
+        font-family: 'Dancing Script', cursive; /* Cursive font for elegance */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        color: #2c3e50; /* Dark font color for contrast on light bg */
+        text-align: center;
+        position: relative;
+        cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><text y="20" font-size="20" fill="%23ff6b9d">💖</text></svg>') 16 16, auto; /* Attractive heart-shaped cursor */
+    }
+
+    canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 0;
+    }
+
+    .container {
+        z-index: 3;
+        max-width: 1200px;
+        padding: 70px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 182, 193, 0.8));
+        border-radius: 50px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(25px);
+        border: 4px solid rgba(255, 107, 157, 0.5);
+        position: relative;
+        overflow: hidden;
+        animation: gentleGlow 10s infinite alternate;
+    }
+
+    @keyframes gentleGlow {
+        0% { box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3); }
+        100% { box-shadow: 0 30px 60px rgba(255, 107, 157, 0.4); }
+    }
+
+    h1 {
+        font-size: 5rem;
+        color: #ff6b9d;
+        margin-bottom: 60px;
+        opacity: 0;
+        animation: fadeIn 2s forwards;
+        text-shadow: 0 0 20px rgba(255, 107, 157, 0.8);
+        font-weight: 700;
+    }
+
+    #text {
+        font-size: 1.8rem;
+        line-height: 2.6;
+        white-space: pre-line;
+        min-height: 450px;
+        color: #000000; /* Changed to black for maximum visibility */
+        /* Removed opacity and animation to ensure text is always visible */
+    }
+
+    .final {
+        margin-top: 70px;
+        font-size: 3rem;
+        color: #e74c3c;
+        opacity: 0;
+        animation: fadeIn 3s forwards;
+        animation-delay: 25s;
+        text-shadow: 0 0 15px rgba(231, 76, 60, 0.8);
+        font-weight: 600;
+    }
+
+    .floating-hearts {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 2;
+    }
+
+    .heart {
+        position: absolute;
+        font-size: 5rem;
+        color: #ff4757;
+        animation: float 12s infinite linear;
+        opacity: 0.8;
+        filter: drop-shadow(0 0 10px rgba(255, 71, 87, 0.5));
+    }
+
+    .heart:nth-child(odd) {
+        animation-delay: -6s;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(100vh); }
+        100% { transform: translateY(-100px); }
+    }
+
+    .image-gallery {
+        position: absolute;
+        bottom: 30px;
+        right: 30px;
+        width: 350px;
+        height: 250px;
+        border-radius: 25px;
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+        animation: fadeIn 2s forwards 5s;
+        opacity: 0;
+    }
+
+    .image-gallery img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        animation: cycle 15s infinite;
+    }
+
+    @keyframes cycle {
+        0%, 100% { opacity: 1; }
+        25% { opacity: 0; }
+        50% { opacity: 1; }
+        75% { opacity: 0; }
+    }
+
+    .forgive-button {
+        margin-top: 50px;
+        padding: 25px 50px;
+        background: linear-gradient(45deg, #ff6b9d, #ff9ff3);
+        color: #fff;
+        border: none;
+        border-radius: 35px;
+        font-size: 1.6rem;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(255, 107, 157, 0.6);
+        transition: all 0.3s ease;
+        animation: fadeIn 1s forwards 30s;
+        opacity: 0;
+        font-weight: 600;
+    }
+
+    .forgive-button:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 35px rgba(255, 107, 157, 0.8);
+    }
+
+    audio {
+        display: none;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 50px;
+            max-width: 95%;
+        }
+        h1 {
+            font-size: 4rem;
+        }
+        #text {
+            font-size: 1.5rem;
+        }
+        .final {
+            font-size: 2.5rem;
+        }
+        .image-gallery {
+            width: 250px;
+            height: 180px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" autoplay loop>
+    <source src="https://freesound.org/data/previews/316/316847_5123451-lq.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+<canvas id="canvas"></canvas>
+
+<div class="floating-hearts">
+    <div class="heart" style="left: 5%; animation-duration: 14s;">💔</div>
+    <div class="heart" style="left: 15%; animation-duration: 13s;">❤️</div>
+    <div class="heart" style="left: 25%; animation-duration: 15s;">💖</div>
+    <div class="heart" style="left: 35%; animation-duration: 12s;">💕</div>
+    <div class="heart" style="left: 45%; animation-duration: 16s;">💗</div>
+    <div class="heart" style="left: 55%; animation-duration: 14s;">💓</div>
+    <div class="heart" style="left: 65%; animation-duration: 13s;">💘</div>
+    <div class="heart" style="left: 75%; animation-duration: 15s;">💝</div>
+    <div class="heart" style="left: 85%; animation-duration: 12s;">💞</div>
+    <div class="heart" style="left: 95%; animation-duration: 16s;">💟</div>
+</div>
+
+<div class="container">
+    <h1>I’m sorry…</h1>
+    <div id="text"></div>
+    <div class="final">Main bas chup-chaap dekhungi…</div>
+    <button class="forgive-button" onclick="showConfetti()">Forgive Me?</button>
+</div>
+
+<div class="image-gallery">
+    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Romantic flowers">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Starry night">
+    <img src="https://images.unsplash.com/photo-1520637836862-4d197d17c155?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Sunset couple">
+    <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&q=80" alt="Apology roses">
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+<script>
+/* 🌧 Floating particles */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+
+let drops = [];
+const colors = ['rgba(255, 107, 157, 0.8)', 'rgba(255, 159, 243, 0.8)', 'rgba(173, 216, 230, 0.7)', 'rgba(255, 255, 255, 0.6)'];
+for (let i = 0; i < 200; i++) {
+    drops.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 4 + 1,
+        v: Math.random() * 1.5 + 0.5,
+        color: colors[Math.floor(Math.random() * colors.length)]
+    });
+}
+
+function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drops.forEach(d => {
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        d.y += d.v;
+        if (d.y > canvas.height) {
+            d.y = 0;
+            d.x = Math.random() * canvas.width;
+        }
+    });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* Set loud music */
+const audio = document.getElementById("bgMusic");
+audio.volume = 1; // Max volume
+
+/* 🖋 Typewriter text */
+const message = `
+I want to say sorry… love.
+
+Sorry for whatever happened.
+Mera intention kabhi bhi tumhe upset karna nahi tha.
+
+But tumhara gussa…
+tumhari khamoshi…
+it made me cry a lot.
+
+Main sach mein deeply hurt ho gai.
+
+Bas bura laga merko.
+Aur shayad…
+tumko mere aansuon se
+koi farak nahi pada,
+Bcoz tum kabhi puchne aaye he ni sirf batane aaye ki mai bahar ja raha.
+
+Koi baat nahi.
+
+Main shikayat nahi kar rahi.
+Bas keh rahi hoon…
+jo dil mein tha.`;
+
+let i = 0;
+const speed = 90;
+const textDiv = document.getElementById("text");
+
+function typeWriter() {
+    if (i < message.length) {
+        textDiv.innerHTML += message.charAt(i);
+        i++;
+        setTimeout(typeWriter, speed);
+    }
+}
+
+setTimeout(typeWriter, 2500);
+
+/* Confetti effect */
+function showConfetti() {
+    confetti({
+        particleCount: 150,
+        spread: 90,
+        origin: { y: 0.6 },
+        colors: ['#ff6b9d', '#ff9ff3', '#667eea', '#764ba2']
+    });
+}
+</script>
+
+</body>
+</html>
